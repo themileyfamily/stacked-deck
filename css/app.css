@@ -235,6 +235,7 @@ h1.brand small { line-height: 1; font-size: clamp(14px, 3.6vw, 20px); color: var
 .fr.pic img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 7px; background: #101614; -webkit-user-drag: none; user-select: none; }
 .ptag { position: absolute; left: 3.4cqw; top: 3.4cqw; padding: .9cqw 2.6cqw; border-radius: 99px; font-family: var(--display); font-weight: 900; font-size: 4.8cqw; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 .6cqw 1.4cqw rgba(0,0,0,.45); color: #1a1405; }
 .fr.pic .rtb { top: 3cqw; right: 3cqw; }
+.fr.pic .ptag { top: 20cqw; left: 5cqw; }
 .rtb { position: absolute; right: 2cqw; top: 2cqw; width: 12cqw; height: 12cqw; border-radius: 50%; background: #f4b73a; color: #1a1405; border: .8cqw solid #1b1b1b; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 900; font-size: 7.5cqw; }
 .nm { position: absolute; left: 0; right: 0; bottom: 0; height: 17cqw; border-top: 1cqw solid; display: flex; align-items: center; gap: 2cqw; padding: 0 2.4cqw 0 1.6cqw; }
 .ps { flex: 0 0 auto; width: 13cqw; height: 13cqw; margin-top: -6cqw; border-radius: 50%; background: #fff; border: 1.4cqw solid; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 900; font-size: 5.6cqw; box-shadow: 0 .6cqw 0 rgba(0,0,0,.25); }
@@ -593,3 +594,6 @@ html.still *, html.still *::before, html.still *::after { animation: none !impor
 dialog a { color: var(--amber); }
 
 #app .rctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; } #app .rctl .chips, #app .rctl .cnt { grid-column: 1 / -1; } #app .rctl .rline { display: contents; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; } .colA { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .colB { position: sticky; top: calc(var(--nav-h) + env(safe-area-inset-top) + 12px); display: grid; gap: 10px; }
+@media (min-width: 1000px) { .wrap, .navin { max-width: 1160px; } .club.wrap { max-width: 900px; } .colB .park { max-width: calc((100vh - 130px) * .93); width: 100%; margin: 0 auto; } .home { max-width: 900px; } .totop { right: calc(50% - 580px + 16px); } }
+.wait { opacity: .7; animation: waitp .9s ease-in-out infinite alternate; } @keyframes waitp { to { opacity: .45; } }

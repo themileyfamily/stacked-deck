@@ -53,5 +53,9 @@ window.SDPark = (function () {
       return "<" + tag + ' class="chip2 open ' + (p.cls || "") + '" style="' + st + '"' + (p.tap ? ' data-slot="' + p.s + '" aria-label="Open ' + p.s + '"' : "") + '><span class="slot">' + p.s + '</span><span class="cn">' + esc(p.txt || "Open") + "</span></" + tag + ">";
     }).join("") + "</div>";
   }
-  return { html: html, face: face, art: art, pic: pic, at: at };
+  /* wide screens (iPad on its side, desktop) get two columns */
+  var wide = window.matchMedia("(min-width: 1000px)");
+  function cols(a, b) { return '<div class="cols"><div class="colA">' + a + '</div><div class="colB">' + b + "</div></div>"; }
+  function onWide(f) { if (wide.addEventListener) wide.addEventListener("change", f); else wide.addListener(f); }
+  return { wide: wide, onWide: onWide, cols: cols, html: html, face: face, art: art, pic: pic, at: at };
 })();

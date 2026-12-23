@@ -242,13 +242,14 @@
     var k0 = Object.keys(window.CARD_IMG)[0], v0 = window.CARD_IMG[k0], pr = new Image();
     pr.onload = function () { window.__imgOK = true; if (P) render(); };
     pr.onerror = function () { window.__imgOK = false; if (P) render(); };
-    pr.src = "cards/" + encodeURIComponent(v0.slice(2).split("|")[0]);
+    pr.src = "cards/t/" + encodeURIComponent(v0.slice(2).split("|")[0]);
   }
   function render() {
     var head = '<div class="top"><h1 class="brand">' + (window.SD_LOGO || 'Stacked Deck') + '<small>Packs</small></h1><span class="topb"><button class="mini' + (SHOWODDS ? ' on' : '') + '" data-pa="odds" aria-pressed="' + SHOWODDS + '">Advice: ' + (SHOWODDS ? 'on' : 'off') + '</button><button class="mini" data-pa="help">How it works</button></span></div>';
     if (window.CARD_IMG) head += window.__imgOK === false ? '<p class="imgnote bad">Your card images are not loading, so cards use the built-in drawings. Open <b>index.html</b> from the <b>Stacked Deck</b> folder in Chrome or Edge, with the <b>cards</b> folder next to it.</p>' :
       (window.__imgOK ? '<p class="imgnote ok">Your card images are on.</p>' : '<p class="imgnote">Checking your card images...</p>');
-    root.innerHTML = head + (P.done ? resultHtml() : packPanel()) + parkHtml() + (P.done ? tableHtml() : "") + (P.zoom && P.stage === "open" ? zoomHtml() : "");
+    var main = P.done ? resultHtml() : packPanel(), tbl = P.done ? tableHtml() : "";
+    root.innerHTML = head + (PK.wide.matches ? PK.cols(main + tbl, parkHtml()) : main + parkHtml() + tbl) + (P.zoom && P.stage === "open" ? zoomHtml() : "");
     document.documentElement.classList.toggle("pz-on", !!(P.zoom && P.stage === "open"));
     if (P.stage !== "ripping") store();
     if (landed) { landed = false; if (!P.forfeit) FX.season(document.getElementById("pscore"), PE.winsFromScore(score())); else FX.snd("aww"); }
@@ -324,6 +325,7 @@
   }
   /* swipe to rip: drag the foil top sideways */
   var drag = null;
+  PK.onWide(function () { if (P && P.stage !== "ripping") render(); });
   root.addEventListener("pointerdown", function (e) {
     var pk = e.target.closest("#packdrag"); if (!pk || P.stage !== "sealed") return;
     drag = { x: e.clientX, w: pk.getBoundingClientRect().width, top: pk.querySelector(".pk-top"), dx: 0 };

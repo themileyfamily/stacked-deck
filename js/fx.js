@@ -91,7 +91,7 @@ window.SDFX = (function () {
   function season(box, w, done) {
     var rec = box.querySelector(".rec"), tier = box.querySelector(".tier"), sum = box.querySelector(".sum"), html = rec.innerHTML, fin = false;
     function end(quiet) {
-      if (fin) return; fin = true; rec.innerHTML = html; box.classList.remove("playing"); box.classList.add("stamped"); if (tick) tick.textContent = "Final";
+      if (fin) return; fin = true; rec.innerHTML = html; if (path) path.setAttribute("d", line); box.classList.remove("playing"); box.classList.add("stamped"); if (tick) tick.textContent = "Final";
       if (!quiet) { snd(w >= 95 ? "win" : w >= 82 ? "charge" : w >= 70 ? "crowd" : "aww"); hap(w >= 95 ? [20, 40, 20, 40, 60] : 20); if (w >= 95) confetti(w >= 116 ? 170 : 100); }
       setTimeout(function () { hold(false); }, quiet ? 0 : 900);
       if (done) done();
@@ -100,16 +100,16 @@ window.SDFX = (function () {
     var g = [], i, j, x; for (i = 0; i < 162; i++) g.push(i < w ? 1 : 0); for (i = 161; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = g[i]; g[i] = g[j]; g[j] = x; }
     var pts = [0], s = 0, lo = 0, hi = 0; g.forEach(function (v) { s += v ? 1 : -1; pts.push(s); lo = Math.min(lo, s); hi = Math.max(hi, s); });
     var R = Math.max(12, hi - lo), Y = function (v) { return (54 - (v - lo) / R * 48).toFixed(1); };
-    var line = pts.map(function (v, k) { return (k ? "L" : "M") + (k / 162 * 300).toFixed(1) + " " + Y(v); }).join("");
-    var d = document.createElement("div"); d.className = "szn"; d.innerHTML = '<div class="sznh"><span>Games over .500</span><b>April</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ' + Y(0) + 'H300" class="z"/><path d="' + line + '" class="l" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:0"/></svg>';
+    var seg = pts.map(function (v, k) { return (k ? "L" : "M") + (k / 162 * 300).toFixed(1) + " " + Y(v); }), line = seg.join("");
+    var d = document.createElement("div"); d.className = "szn"; d.innerHTML = '<div class="sznh"><span>Games over .500</span><b>April</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ' + Y(0) + 'H300" class="z"/><path d="' + line + '" class="l"/></svg>';
     box.appendChild(d); var path = d.querySelector(".l"), tick = d.querySelector("b");
     if (still()) { end(true); return function () {}; }
-    box.classList.add("playing"); path.style.strokeDashoffset = 1;
+    box.classList.add("playing"); path.setAttribute("d", seg[0]);
     var MO = ["April", "May", "June", "July", "August", "September"], T = 2600, t0 = 0, lastN = -1, cw = 0, at = 0, lm = 0;
     requestAnimationFrame(function step(now) {
       if (fin) return; if (!box.isConnected) { hold(false); return; } if (!t0) t0 = now;
       var u = Math.min(1, (now - t0) / T), n = Math.min(162, Math.floor((u < 1 ? (1 - Math.pow(1 - u, 1.8)) : 1) * 162));
-      if (n !== lastN) { while (at < n) cw += g[at++]; rec.innerHTML = cw + "<i>-</i>" + (n - cw); path.style.strokeDashoffset = 1 - n / 162; var m = Math.min(5, Math.floor(n / 27)); if (m !== lm) { lm = m; snd("tick"); } tick.textContent = MO[m]; lastN = n; }
+      if (n !== lastN) { while (at < n) cw += g[at++]; rec.innerHTML = cw + "<i>-</i>" + (n - cw); path.setAttribute("d", seg.slice(0, n + 1).join("")); var m = Math.min(5, Math.floor(n / 27)); if (m !== lm) { lm = m; snd("tick"); } tick.textContent = MO[m]; lastN = n; }
       if (u < 1) requestAnimationFrame(step); else end();
     });
     box.addEventListener("click", function () { end(); }, { once: true });

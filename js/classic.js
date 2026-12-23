@@ -187,7 +187,10 @@
   function render() {
     var head = '<div class="top"><h1 class="brand">' + (window.SD_LOGO || 'Stacked Deck') + '</h1><button class="mini" data-act="help">How it works</button></div>';
     var body;
-    if (S.done) body = resultHtml() + boxHtml() + parkHtml();
+    /* iPad on its side and desktop: work on the left, your ballpark always in view on the right */
+    var wide = PK.wide.matches;
+    if (wide) { if (!S.done) S.view = "roster"; body = PK.cols(S.done ? resultHtml() + boxHtml() : spinHtml() + rosterHtml(), parkHtml()); }
+    else if (S.done) body = resultHtml() + boxHtml() + parkHtml();
     else if (S.cur < 0 || S.spinning) body = spinHtml() + parkHtml();
     else body = spinHtml() + segHtml() + (S.view === "lineup" ? parkHtml() : rosterHtml());
     app.innerHTML = head + body;
@@ -258,6 +261,7 @@
     window.scrollTo(0, 0);
   }
 
+  PK.onWide(function () { if (S && !S.spinning) render(); });
   app.addEventListener("click", function (e) { if (skip && e.target.closest(".reels")) skip(); });
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-act],[data-pick],[data-slot],[data-filter],[data-view]");

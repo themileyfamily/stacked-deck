@@ -28,7 +28,8 @@
   function need(m) { return Promise.all((FILES[m] || []).map(script)); }
   function warm() {
     var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return;
-    need("packs").then(function () { return need("classic"); }).then(function () {
+    /* a mode the player has already tapped gets the whole connection first */
+    need(cur).then(function () { return need("packs"); }).then(function () { return need("classic"); }).then(function () {
       /* GM data is the biggest file: fetch it into the browser cache without running it */
       FILES.gm.slice(1).forEach(function (f) { if (got[f]) return; var l = document.createElement("link"); l.rel = "prefetch"; l.href = url(f); document.head.appendChild(l); });
     }).catch(function () {});
@@ -83,6 +84,8 @@
   el("navBack").addEventListener("click", function () { if (history.state && history.state.v && history.state.v !== "home") { try { history.back(); return; } catch (e) {} } show("home", false); });
   el("navHelp").addEventListener("click", function () { sheet(cur === "packs" ? "phelp" : "help"); });
   el("infoClose").addEventListener("click", function () { el("info").close(); });
+  /* start loading as the finger goes down, not when it lifts */
+  document.addEventListener("pointerdown", function (e) { var t = e.target.closest("[data-go]"); if (t) need(t.dataset.go).catch(function () {}); }, { passive: true });
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-go],[data-rules],[data-info],[data-new],[data-retry]");
     if (!t) return;
@@ -95,7 +98,10 @@
   });
   el("viewer").addEventListener("click", function (e) { if (!e.target.closest(".tilt")) el("viewer").close(); });
   show("home", false);
-  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 900);
+  document.removeEventListener("click", window.SD_WAIT);
+  if (window.SD_TAP) { window.SD_TAP.classList.remove("wait"); window.SD_TAP.click(); window.SD_TAP = null; }
+  /* a short pause first, so a player who taps a mode right away has the connection to themselves */
+  setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2000 }); else warm(); }, 700);
   /* offline play and instant repeat loads, on the hosted site only */
   if ("serviceWorker" in navigator && location.protocol === "https:" && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(function () {});
 })();

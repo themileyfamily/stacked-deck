@@ -103,7 +103,7 @@ window.SDProf = (function () {
     btn.disabled = true; btn.textContent = "Making image";
     function finishBtn(t) { btn.disabled = false; btn.textContent = t; setTimeout(function () { if (btn.isConnected) btn.textContent = label; }, 2200); }
     var imgs = o.spots.map(function (s) { return s.file ? new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = "cards/t/" + s.file; }) : Promise.resolve(null); });
-    Promise.all(imgs.concat(document.fonts ? [document.fonts.load('900 80px "Big Shoulders Display"')] : [])).then(function (im) {
+    Promise.all(imgs.concat(document.fonts ? [document.fonts.load('900 80px "Big Shoulders Display"'), document.fonts.load('600 30px Barlow'), document.fonts.load('500 26px Barlow')] : [])).then(function (im) {
       var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1f4a34"); g.addColorStop(0.5, "#0f2319"); g.addColorStop(1, "#081009"); x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.textAlign = "center"; x.fillStyle = "#eef0e6"; x.font = '900 58px "Big Shoulders Display", Impact, sans-serif'; x.fillText("STACKED DECK", W / 2, 88);
       x.fillStyle = "#9bb0a2"; x.font = '600 30px Barlow, Arial, sans-serif'; x.fillText(o.mode, W / 2, 132);
